@@ -1,0 +1,65 @@
+{
+  "_hilfe": [
+    "Alle Inhalte des Profils stehen hier. Nach jeder Änderung baut der Workflow die Bilder automatisch neu (lokal: python generator/build.py).",
+    "projects: Einträge mit \"repo\" holen Sprache, Sterne und letztes Update live von GitHub. Ohne \"repo\" gelten language und meta von hier.",
+    "projects.art: Animation rechts auf der Karte: \"zero\", \"dungeon\" oder weglassen. Neue Karten auch in README.md eintragen.",
+    "loadout: pro Zeile [Name, Startfeld, Länge] auf einem Raster mit 20 Feldern.",
+    "Zeilen in motto höchstens ca. 32 Zeichen, in whoami höchstens ca. 45."
+  ],
+  "login": "Flusspferd07",
+  "name": "duke.flp",
+  "user": "duke",
+  "tagline": "dev / hacker / open source",
+  "whoami": [
+    ["builds", "apps · games · open source"],
+    ["status", "ghost mode. shipping in the dark."]
+  ],
+  "motto": ["life's simple. you make choices", "and you don't look back."],
+  "motto_by": "han",
+  "projects": [
+    {
+      "id": "code_zero",
+      "name": "code_zero",
+      "repo": "Flusspferd07/code_zero",
+      "badge": "open source · fork",
+      "text": "T3 Code for Kali Linux. Every coding agent in one window. Unofficial fork.",
+      "meta": "kali linux",
+      "art": "zero"
+    },
+    {
+      "id": "dungeon",
+      "name": "DungeonGame",
+      "badge": "in the works",
+      "text": "2D dungeon adventure for your phone. Built from scratch in Godot 4. Not public yet.",
+      "language": "GDScript",
+      "meta": "godot 4.7 · prototype v0.8.0",
+      "art": "dungeon"
+    }
+  ],
+  "loadout": {
+    "code": [
+      ["gdscript", 0, 5],
+      ["typescript", 5.5, 6],
+      ["python", 12, 4],
+      ["glsl", 17, 3]
+    ],
+    "games": [
+      ["godot 4", 1, 6],
+      ["android", 8, 5],
+      ["pixel art", 14, 5]
+    ],
+    "sound": [
+      ["fl studio", 0, 8],
+      ["techno", 9, 10]
+    ],
+    "systems": [
+      ["kali linux", 3, 7],
+      ["windows", 11, 5]
+    ],
+    "ai": [
+      ["claude code", 0, 6.5],
+      ["codex", 7, 4],
+      ["mcp", 12.5, 3.5]
+    ]
+  }
+}
