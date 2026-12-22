@@ -6,7 +6,7 @@
     "loadout: pro Zeile [Name, Startfeld, Länge] auf einem Raster mit 20 Feldern.",
     "Zeilen in motto höchstens ca. 32 Zeichen, in whoami höchstens ca. 45."
   ],
-  "login": "Flusspferd07",
+  "login": "dukeflp",
   "name": "duke.flp",
   "user": "duke",
   "tagline": "dev / hacker / open source",
@@ -20,7 +20,7 @@
     {
       "id": "code_zero",
       "name": "code_zero",
-      "repo": "Flusspferd07/code_zero",
+      "repo": "dukeflp/code_zero",
       "badge": "open source · fork",
       "text": "T3 Code for Kali Linux. Every coding agent in one window. Unofficial fork.",
       "meta": "kali linux",
