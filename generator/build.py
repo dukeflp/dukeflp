@@ -2,7 +2,7 @@
 Only the standard library is needed:  python generator/build.py
 Optional: --at 12.5 renders the animations as if 12.5 s had passed (for screenshots), --out DIR writes elsewhere.
 """
-import argparse,datetime as dt,json,math,os,pathlib,random,re,urllib.request
+import argparse,datetime as dt,json,math,os,pathlib,random,re,urllib.error,urllib.request
 from html import escape as esc
 ROOT=pathlib.Path(__file__).resolve().parent.parent;DATA=ROOT/'generator'/'data'
 ap=argparse.ArgumentParser();ap.add_argument('--at',type=float,default=0);ap.add_argument('--out',default=str(ROOT/'assets'));args=ap.parse_args()
@@ -11,7 +11,7 @@ CFG=json.loads((ROOT/'profile.json').read_text(encoding='utf-8'))
 NAME,USER,LOGIN=CFG['name'],CFG['user'],CFG['login']
 J=lambda n:json.loads((DATA/f'{n}.json').read_text(encoding='utf-8'))
 TODAY=dt.datetime.now(dt.timezone.utc).date()
-LANG={'TypeScript':'#3178c6','JavaScript':'#f1e05a','Python':'#3572A5','GDScript':'#355570','Rust':'#dea584','Kotlin':'#A97BFF','Java':'#b07219','C#':'#178600','C++':'#f34b7d','C':'#555555','HTML':'#e34c26','CSS':'#663399','Shell':'#89e051','Go':'#00ADD8','Lua':'#000080'}
+LANG={'TypeScript':'#3178c6','JavaScript':'#f1e05a','Python':'#3572A5','GDScript':'#355570','Rust':'#dea584','Kotlin':'#A97BFF','Java':'#b07219','C#':'#178600','C++':'#f34b7d','C':'#555555','HTML':'#e34c26','CSS':'#663399','Shell':'#89e051','Go':'#00ADD8','Lua':'#000080','Dart':'#00B4AB'}
 
 # ---------------------------------------------------------------- live data
 def fetch(url,body=None):
@@ -148,14 +148,6 @@ def card(name,title,badge,desc,meta,lang,art,css='',defs='',phase=0):
     for i,l in enumerate(wrap(desc,33)): s+=t(22,98+i*19,esc(l),12.6,'#cfc6e2')
     s+=f'<circle cx="27" cy="179" r="4.5" fill="{lang[1]}"/>'+t(38,183,f'{lang[0]}<tspan fill="{DIM}"> · </tspan><tspan fill="{GREY}">{esc(meta)}</tspan>',11.5,INK)
     svg('card-'+name,W,H,f'{title} — {desc}',s+art,css,defs,dur=8)
-def art_zero():
-    Z=J('zero');n=len(Z);css='';art='';fs=8;ox,oy=300,16;D=2.7
-    for i,(ring,sl) in enumerate(Z):
-        a,z=i/n*100,(i+1)/n*100
-        css+=f'@keyframes z{i}{{0%{{visibility:{"visible" if i==0 else "hidden"}}}'+(f'{a:.3f}%{{visibility:visible}}' if i else '')+(f'{z:.3f}%{{visibility:hidden}}' if i<n-1 else '')+'}'
-        f=lambda rows,c:f'<text font-size="{fs}" fill="{c}" class="b">'+''.join(f'<tspan x="{ox}" y="{oy+(k+1)*8.6:.1f}">{esc(r)}</tspan>' for k,r in enumerate(rows) if r)+'</text>'
-        art+=f'<g style="visibility:{"visible" if i==2 else "hidden"};animation:z{i} {D}s step-end {b()} infinite">{f(ring,"#d8cfee")}{f(sl,V)}</g>'
-    return art,css,''
 def art_dungeon():
     m=["####### ########","#.....# #......#","#.....###...$..#","#..k....+......#","#.....###......#","###+### ###.####","  #.#     #.#   ","###.#######.### ","#....+.......>#","#..~.#.......s#","##############"]
     m=[r.ljust(16) for r in m];cw,ch,ox,oy=7.7,12.4,300,24
@@ -169,16 +161,94 @@ def art_dungeon():
     art=f'<g opacity=".55">{rows(wall,"#3a2c55")}</g><g mask="url(#tm)">{rows(wall,"#b9a6e6")}{rows(fl,"#7d6ba8")}{rows(it,VH)}</g>'
     art+=f'<text class="b" font-size="13.5" fill="#fff" text-anchor="middle" x="{X[7]}" y="{float(Y[7])+4.3:.1f}">@{an("x",X)}{an("y",[f"{float(v)+4.3:.1f}" for v in Y])}</text>'
     return art,'',defs
-ART={'zero':art_zero,'dungeon':art_dungeon}
+def art_route():
+    """a ride drawn onto a dot map, with the rider and the speed"""
+    x0,y0,w,h=300,18,124,138;D=9;rnd=random.Random(4)
+    pts=[(12,122),(30,104),(24,84),(44,72),(66,80),(82,64),(74,44),(92,30),(112,16)]
+    P=[(x0+a,y0+c) for a,c in pts];d=f'M{P[0][0]} {P[0][1]}'
+    for i in range(len(P)-1):
+        p0,p1,p2,p3=P[max(i-1,0)],P[i],P[i+1],P[min(i+2,len(P)-1)]
+        d+=f'C{p1[0]+(p2[0]-p0[0])/6:.1f} {p1[1]+(p2[1]-p0[1])/6:.1f} {p2[0]-(p3[0]-p1[0])/6:.1f} {p2[1]-(p3[1]-p1[1])/6:.1f} {p2[0]} {p2[1]}'
+    dots=''.join(f'M{x0+4+i*8} {y0+4+j*8}h.01' for i in range(15) for j in range(17) if rnd.random()<.82)
+    roads=f'M{x0} {y0+52}L{x0+50} {y0+38}L{x0+w} {y0+58}M{x0+40} {y0}L{x0+54} {y0+60}L{x0+38} {y0+h}M{x0} {y0+100}L{x0+60} {y0+112}L{x0+w} {y0+98}M{x0+96} {y0}L{x0+90} {y0+70}L{x0+104} {y0+h}'
+    k='keyTimes="0;.72;.94;.95;1"'
+    draw=f'<animate attributeName="stroke-dashoffset" dur="{D}s" begin="{b()}" repeatCount="indefinite" {k} values="100;0;0;100;100"/>'
+    a=f'<g clip-path="url(#mp)"><path d="{dots}" stroke="#3a2c55" stroke-width="1.6" stroke-linecap="round"/><path d="{roads}" stroke="#2f2347" stroke-width="2.4" fill="none"/>'
+    a+=f'<path d="{d}" fill="none" stroke="{VX}" stroke-width="3" stroke-dasharray="2 5"/><path d="{d}" fill="none" stroke="{V}" stroke-opacity=".3" stroke-width="9" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0">{draw}</path><path d="{d}" fill="none" stroke="{VH}" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0">{draw}</path></g>'
+    a+=f'<circle cx="{P[0][0]}" cy="{P[0][1]}" r="4" fill="{BG}" stroke="{VH}" stroke-width="2"/><path d="M{P[-1][0]} {P[-1][1]}v-13h9l-3 3.5l3 3.5h-9" fill="{V}" stroke="{VH}" stroke-width="1.4"/>'
+    a+=f'<circle r="5" fill="#fff" stroke="{V}" stroke-width="2.5"><animateMotion path="{d}" dur="{D}s" begin="{b()}" repeatCount="indefinite" calcMode="linear" keyTimes="0;.72;.95;1" keyPoints="0;1;1;0"/></circle>'
+    sp=[0,38,54,72,87,64,91,103,78,46,22,0];n=len(sp);end=.72*D
+    for i,v in enumerate(sp):
+        u,z=(i/n*end,(i+1)/n*end) if i<n-1 else (i/n*end,D*.9999)
+        a+=f'<g visibility="{"visible" if i==7 else "hidden"}">'+t(x0+w-40,183,str(v),20,INK,'b','text-anchor="end"')+window(u,z,D,0)+'</g>'
+    a+=t(x0+w-34,183,'km/h',11.5,GREY)
+    return a,'',f'<clipPath id="mp"><rect x="{x0}" y="{y0}" width="{w}" height="{h}"/></clipPath>'
+ART={'dungeon':art_dungeon,'route':art_route}
 def cards():
     for p in CFG['projects']:
         lang,meta=p.get('language'),[p['meta']] if p.get('meta') else []
         if p.get('repo'):
-            a=json.loads(fetch(f"https://api.github.com/repos/{p['repo']}"));lang=lang or a['language'] or 'code'
-            if a['stargazers_count']: meta.append(f"★ {a['stargazers_count']}")
-            meta.append(ago(a['pushed_at']))
+            # a deleted or private repo must not stop the daily refresh of everything else
+            try:
+                a=json.loads(fetch(f"https://api.github.com/repos/{p['repo']}"));lang=lang or a['language']
+                if a['stargazers_count']: meta.append(f"★ {a['stargazers_count']}")
+                meta.append(ago(a['pushed_at']))
+            except urllib.error.HTTPError as e:
+                if e.code!=404: raise
+                print(f"::warning::{p['repo']} not found, card built without live data")
+        lang=lang or 'code'
         art,css,defs=ART[p['art']]() if p.get('art') else ('','','')
         card(p['id'],p['name'],p['badge'],p['text'],' · '.join(meta),(lang,LANG.get(lang,V)),art,css,defs)
+
+# ---------------------------------------------------------------- recommendation: someone else's repo
+def recommend():
+    R=CFG['recommend'];owner,repo=R['repo'].split('/');W,H=900,240;AMB='#ffd23f';css='';defs='';meta=list(R['meta'])
+    # not our repo: if it moves or has no release, the card is still built, just without the version
+    try: meta.append(json.loads(fetch(f"https://api.github.com/repos/{R['repo']}/releases/latest"))['tag_name'])
+    except (OSError,KeyError,ValueError) as e: print('recommend: no release info,',e)
+    s=prompt(24,38,'cat recommended.txt')
+    s+=t(24,86,f'<tspan fill="{DIM}">./</tspan>{esc(repo)}',30,INK,'b')
+    bd=f"{R['badge']} · by {owner}";bx=round(24+(len(repo)+2)*18+16);bw=len(bd)*6.6+18
+    s+=f'<path d="M{bx} 67h{bw:.0f}v15l-6 6H{bx}z" fill="{VX}" fill-opacity=".55"/>'+t(bx+9,81.5,esc(bd),11,VH)
+    s+=t(24,122,esc(R['pitch']),19,VH,'b')+f'<rect x="{24+len(R["pitch"])*11.4+5:.1f}" y="107" width="10" height="18" fill="{V}" style="animation:blink 1.1s step-end {b()} infinite"/>'
+    for i,l in enumerate(wrap(R['text'],55)): s+=t(24,148+i*19,esc(l),13.2,'#cfc6e2')
+    cta=R['button'];cw=len(cta)*7.8+42;defs+=f'<clipPath id="bt"><path d="M24 192h{cw:.0f}v18l-7 7H24z"/></clipPath><linearGradient id="sh"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    css+=f'@keyframes sh{{0%{{transform:translateX(-60px)}}35%,100%{{transform:translateX({cw+60:.0f}px)}}}}'
+    s+=f'<g clip-path="url(#bt)"><path d="M24 192h{cw:.0f}v25H24z" fill="{VD}"/><rect x="24" y="192" width="46" height="25" fill="url(#sh)" style="animation:sh 4.5s ease-in-out {b()} infinite"/></g><path d="M36 199.5l7 5l-7 5z" fill="#fff"/>'+t(52,209.3,esc(cta),13,'#fff','b')
+    s+=t(round(24+cw+16),209,esc(' · '.join(meta)),11.5,GREY)
+    # the app: threads on the left, one agent per column
+    x0,y0,ww,wh=520,30,356,180;tb,sb=24,56;ag=R['agents'];pw=(ww-sb)/len(ag);rnd=random.Random(11)
+    defs+=f'<radialGradient id="gl"><stop offset="0" stop-color="{VD}" stop-opacity=".55"/><stop offset=".6" stop-color="{VX}" stop-opacity=".22"/><stop offset="1" stop-color="{VX}" stop-opacity="0"/></radialGradient><clipPath id="wn"><rect x="{x0}" y="{y0}" width="{ww}" height="{wh}" rx="9"/></clipPath>'
+    g=f'<rect x="{x0}" y="{y0}" width="{ww}" height="{wh}" fill="{PAN}"/><rect x="{x0}" y="{y0}" width="{ww}" height="{tb}" fill="#150e22"/>'
+    g+=f'<path d="M{x0+11} {y0+7.5}l5 4.5l-5 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="{x0+18}" y="{y0+15}" width="8" height="2.6" fill="{AMB}"/>'+t(x0+34,y0+16,'void code',10.5,INK,'b')
+    g+=f'<g stroke="{DIM}" stroke-width="1.2" fill="none"><path d="M{x0+ww-48} {y0+12}h7M{x0+ww-32} {y0+8.5}h7v7h-7zM{x0+ww-16} {y0+8.5}l7 7m0 -7l-7 7"/></g>'
+    g+=f'<path d="M{x0} {y0+tb}h{ww}M{x0+sb} {y0+tb}v{wh-tb}" stroke="{LINE}"/>'
+    for i in range(6):
+        y=y0+tb+12+i*19
+        if i==0: g+=f'<rect x="{x0+5}" y="{y-6}" width="{sb-10}" height="15" rx="3" fill="{VX}" fill-opacity=".6"/>'
+        g+=f'<circle cx="{x0+13}" cy="{y+1.5}" r="2.4" fill="{VH if i<len(ag) else "#3a2c55"}"'+(f' style="animation:led {1.2+.35*i:.2f}s ease-in-out {b()} infinite"' if i<len(ag) else '')+f'/><rect x="{x0+20}" y="{y}" width="{rnd.choice((18,22,26))}" height="3" rx="1.5" fill="{"#8b7bb0" if i<len(ag) else "#3a2c55"}"/>'
+    css+='@keyframes led{0%,100%{opacity:1}50%{opacity:.25}}'
+    lh,n=10,22;cy=y0+tb+24;chh=wh-tb-24-22
+    for i,a in enumerate(ag):
+        px=x0+sb+i*pw;cid=f'p{i}'
+        if i: g+=f'<path d="M{px:.1f} {y0+tb}v{wh-tb}" stroke="{LINE}"/>'
+        g+=t(round(px+9,1),y0+tb+16,esc(a[0]),10.5,VH,'b')
+        defs+=f'<clipPath id="{cid}"><rect x="{px+1:.1f}" y="{cy}" width="{pw-2:.1f}" height="{chh}"/></clipPath>'
+        rows='';ind=0
+        for r in range(n):
+            ind=max(0,min(3,ind+rnd.choice((-1,0,0,1))))
+            if rnd.random()<.12: continue
+            q=px+9+ind*7;end=px+pw-9
+            for _ in range(rnd.randint(1,4)):
+                w=rnd.choice((8,12,16,22,30))
+                if q+w>end: break
+                rows+=f'<rect x="{q:.1f}" y="{cy+r*lh+3}" width="{w}" height="4" rx="1.5" fill="{rnd.choice((INK,"#8b7bb0","#8b7bb0",V,VH,"#5b4a80","#5b4a80"))}"/>';q+=w+4
+        css+=f'@keyframes l{i}{{to{{transform:translateY({-n*lh}px)}}}}'
+        g+=f'<g clip-path="url(#{cid})"><g style="animation:l{i} {n*a[2]:.1f}s steps({n}) {b()} infinite">{rows}<g transform="translate(0 {n*lh})">{rows}</g></g></g>'
+        fy=y0+wh-8;g+=f'<circle cx="{px+12:.1f}" cy="{fy-3.5}" r="2.6" fill="{AMB if a[3:] else V}" style="animation:led {1.1+.3*i:.1f}s ease-in-out {b()} infinite"/>'+t(round(px+19,1),fy,esc(a[1]),9.5,GREY)
+    g+=f'<path d="M{x0+sb} {y0+wh-22}h{ww-sb}" stroke="{LINE}"/>'
+    s=f'<ellipse cx="{x0+ww/2}" cy="{y0+wh/2}" rx="300" ry="170" fill="url(#gl)"/>'+s+f'<g clip-path="url(#wn)">{g}</g><rect x="{x0}" y="{y0}" width="{ww}" height="{wh}" rx="9" fill="none" stroke="#4a2f7d"/>'
+    svg('recommend',W,H,f"recommended: {R['repo']} — {R['pitch']} {R['text']}",s,css,defs,dur=11)
 
 # ---------------------------------------------------------------- loadout as an arrangement
 def loadout():
@@ -255,4 +325,6 @@ def footer():
     s+=f'<text x="450" y="37" font-size="14" text-anchor="middle" class="b" fill="{INK}"><tspan fill="{DIM}">[ </tspan>{esc(NAME.partition(".")[0])}<tspan fill="{V}">{esc("".join(NAME.partition(".")[1:]))}</tspan><tspan fill="{DIM}"> ]</tspan> saved.</text>'
     svg('footer',W,H,f'{NAME} saved.',s,css,frame=False)
 since=dt.datetime.fromisoformat(json.loads(fetch(f'https://api.github.com/users/{LOGIN}'))['created_at'].replace('Z','+00:00')).strftime('%b %Y').lower()
-header();cards();loadout();activity(contributions(),since);footer()
+header();cards()
+if CFG.get('recommend'): recommend()
+loadout();activity(contributions(),since);footer()

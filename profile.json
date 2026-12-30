@@ -2,7 +2,8 @@
   "_hilfe": [
     "Alle Inhalte des Profils stehen hier. Nach jeder Änderung baut der Workflow die Bilder automatisch neu (lokal: python generator/build.py).",
     "projects: Einträge mit \"repo\" holen Sprache, Sterne und letztes Update live von GitHub. Ohne \"repo\" gelten language und meta von hier.",
-    "projects.art: Animation rechts auf der Karte: \"zero\", \"dungeon\" oder weglassen. Neue Karten auch in README.md eintragen.",
+    "projects.art: Animation rechts auf der Karte: \"dungeon\", \"route\" oder weglassen. Neue Karten auch in README.md eintragen.",
+    "recommend: Empfehlung für ein fremdes Repo, die Version kommt live von GitHub. agents: [Name, Status, Sekunden pro Zeile, optional true = gelber Punkt]. Zum Entfernen den Block hier und das Bild in README.md löschen.",
     "loadout: pro Zeile [Name, Startfeld, Länge] auf einem Raster mit 20 Feldern.",
     "Zeilen in motto höchstens ca. 32 Zeichen, in whoami höchstens ca. 45."
   ],
@@ -18,24 +19,38 @@
   "motto_by": "han",
   "projects": [
     {
-      "id": "code_zero",
-      "name": "code_zero",
-      "repo": "dukeflp/code_zero",
-      "badge": "open source · fork",
-      "text": "T3 Code for Kali Linux. Every coding agent in one window. Unofficial fork.",
-      "meta": "kali linux",
-      "art": "zero"
-    },
-    {
       "id": "dungeon",
       "name": "DungeonGame",
-      "badge": "in the works",
-      "text": "2D dungeon adventure for your phone. Built from scratch in Godot 4. Not public yet.",
+      "repo": "dukeflp/DungeonGame",
+      "badge": "open source · prototype",
+      "text": "2D dungeon adventure for your phone. Built from scratch in Godot 4.",
       "language": "GDScript",
-      "meta": "godot 4.7 · prototype v0.8.0",
+      "meta": "godot 4.7",
       "art": "dungeon"
+    },
+    {
+      "id": "motodrive",
+      "name": "MotoDrive",
+      "badge": "in the works · private",
+      "text": "Ride tracker for motorbike and car. Routes, fuel and service log in one app.",
+      "language": "Dart",
+      "meta": "flutter · android",
+      "art": "route"
     }
   ],
+  "recommend": {
+    "repo": "Vipex9999/void-code",
+    "badge": "recommended",
+    "pitch": "cool app. go use it.",
+    "text": "Claude Code, Codex and more, side by side in one app. They use your desktop apps and reach you on your phone.",
+    "button": "get it free",
+    "meta": ["windows", "linux beta"],
+    "agents": [
+      ["claude", "working", 0.34],
+      ["codex", "testing", 0.52],
+      ["gemini", "your ok?", 0.8, true]
+    ]
+  },
   "loadout": {
     "code": [
       ["gdscript", 0, 5],
