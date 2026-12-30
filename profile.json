@@ -2,19 +2,15 @@
   "_hilfe": [
     "Alle Inhalte des Profils stehen hier. Nach jeder Änderung baut der Workflow die Bilder automatisch neu (lokal: python generator/build.py).",
     "projects: Einträge mit \"repo\" holen Sprache, Sterne und letztes Update live von GitHub. Ohne \"repo\" gelten language und meta von hier.",
-    "projects.art: Animation rechts auf der Karte: \"dungeon\", \"route\" oder weglassen. Neue Karten auch in README.md eintragen.",
-    "recommend: Empfehlung für ein fremdes Repo, die Version kommt live von GitHub. agents: [Name, Status, Sekunden pro Zeile, optional true = gelber Punkt]. Zum Entfernen den Block hier und das Bild in README.md löschen.",
-    "loadout: pro Zeile [Name, Startfeld, Länge] auf einem Raster mit 20 Feldern.",
-    "Zeilen in motto höchstens ca. 32 Zeichen, in whoami höchstens ca. 45."
+    "projects.art: Bild auf der Karte: \"castle\" (Sandburg) oder \"moto\" (Motorrad). Neue Karten auch in README.md eintragen.",
+    "recommend: Empfehlung für ein fremdes Repo, die Version kommt live von GitHub. Zum Entfernen den Block hier und das Bild in README.md löschen.",
+    "loadout: ein Cocktail pro Gruppe, immer fünf. Reihenfolge der Zutaten = Schichten im Glas von oben nach unten.",
+    "Zeilen in motto höchstens ca. 40 Zeichen."
   ],
   "login": "dukeflp",
   "name": "duke.flp",
-  "user": "duke",
-  "tagline": "dev / hacker / open source",
-  "whoami": [
-    ["builds", "apps · games · open source"],
-    ["status", "ghost mode. shipping in the dark."]
-  ],
+  "tagline": "builds apps, games & open source",
+  "status": "chilling at the beach",
   "motto": ["life's simple. you make choices", "and you don't look back."],
   "motto_by": "han",
   "projects": [
@@ -26,7 +22,7 @@
       "text": "2D dungeon adventure for your phone. Built from scratch in Godot 4.",
       "language": "GDScript",
       "meta": "godot 4.7",
-      "art": "dungeon"
+      "art": "castle"
     },
     {
       "id": "motodrive",
@@ -35,46 +31,21 @@
       "text": "Ride tracker for motorbike and car. Routes, fuel and service log in one app.",
       "language": "Dart",
       "meta": "flutter · android",
-      "art": "route"
+      "art": "moto"
     }
   ],
   "recommend": {
     "repo": "Vipex9999/void-code",
-    "badge": "recommended",
     "pitch": "cool app. go use it.",
     "text": "Claude Code, Codex and more, side by side in one app. They use your desktop apps and reach you on your phone.",
     "button": "get it free",
-    "meta": ["windows", "linux beta"],
-    "agents": [
-      ["claude", "working", 0.34],
-      ["codex", "testing", 0.52],
-      ["gemini", "your ok?", 0.8, true]
-    ]
+    "meta": ["windows", "linux beta"]
   },
   "loadout": {
-    "code": [
-      ["gdscript", 0, 5],
-      ["typescript", 5.5, 6],
-      ["python", 12, 4],
-      ["glsl", 17, 3]
-    ],
-    "games": [
-      ["godot 4", 1, 6],
-      ["android", 8, 5],
-      ["pixel art", 14, 5]
-    ],
-    "sound": [
-      ["fl studio", 0, 8],
-      ["techno", 9, 10]
-    ],
-    "systems": [
-      ["kali linux", 3, 7],
-      ["windows", 11, 5]
-    ],
-    "ai": [
-      ["claude code", 0, 6.5],
-      ["codex", 7, 4],
-      ["mcp", 12.5, 3.5]
-    ]
+    "code": ["gdscript", "typescript", "python", "glsl"],
+    "games": ["godot 4", "android", "pixel art"],
+    "sound": ["fl studio", "techno"],
+    "systems": ["kali linux", "windows"],
+    "ai": ["claude code", "codex", "mcp"]
   }
 }
