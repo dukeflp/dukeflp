@@ -175,7 +175,7 @@ def recommend():
     # one travelling wave moves plane, rope and cloth: y(x,t)=A*sin(wt-kx); every strip is shifted and sheared so that the cloth stays closed
     A,P,LW=6.5,3.0,430;k=2*math.pi/LW;x0,bw,by,bh,n=322,560,40,92,16;d=bw/n
     def kf(nm,dx,q=18): return f'@keyframes {nm}{{'+''.join(f'{i/q*100:.2f}%{{transform:translateY({A*math.sin(f):.3f}px) skewY({math.degrees(math.atan((math.sin(f-k*dx)-math.sin(f))*A/dx)) if dx else 0:.3f}deg)}}' for i in range(q+1) for f in [2*math.pi*i/q])+'}'
-    lag=lambda x:b(k*(x-x0)/(2*math.pi)*P-P)
+    lag=lambda x:b(k*(x-x0)/(2*math.pi)*P-2*P)
     css+=kf('st',d)+kf('rp',x0-262)+kf('bb',0)+f'@keyframes sh{{to{{transform:translateX({LW}px)}}}}'+'@keyframes pr{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}'
     cl=''.join(f'<clipPath id="c{i}"><rect x="{x0+i*d-(1.2 if i else 0):.2f}" y="0" width="{d+(2.4 if 0<i<n-1 else 1.2):.2f}" height="200"/></clipPath>' for i in range(n))
     # banner artwork
