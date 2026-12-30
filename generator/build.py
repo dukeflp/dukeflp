@@ -66,12 +66,13 @@ def window(a,z,cycle,default):
 
 # ---------------------------------------------------------------- header
 def header():
-    W,H=900,372;op=J('robot');fs=8.05;adv=fs*.6;lh=8.9;ox,oy=8,12
-    seq=[(9,2.6)]+[(i,.075) for i in range(8,0,-1)]+[(0,1.3)]+[(i,.075) for i in range(1,19)]+[(19,1.3)]+[(i,.075) for i in range(18,9,-1)]
+    W,H=900,372;op=J('hippo');fs=7;adv=fs*.6;lh=7.72;ox,oy=6,10
+    n=len(op['frames']);mid=n//2;st_=.07        # straight ahead, one side, the other side, back
+    seq=[(mid,1.0)]+[(i,st_) for i in range(mid-1,0,-1)]+[(0,2.2)]+[(i,st_) for i in range(1,n-1)]+[(n-1,2.2)]+[(i,st_) for i in range(n-2,mid,-1)]
     tot=sum(d for _,d in seq);win={};c=0
     for f,d in seq: win.setdefault(f,[]).append((c,c+d));c+=d
     css='';g=''
-    col={'d':'#7a3fe0','g':'#8b81a6','v':'#b265ff','w':INK,'e':'#fff'}
+    col={'d':'#7a3fe0','g':'#8b81a6','v':'#b265ff','w':INK,'q':'#c763b4','p':'#ff94e2','s':'#ffe1f5','e':'#fff'}
     for i,f in enumerate(op['frames']):
         k=[(0,'visible' if win[i][0][0]==0 else 'hidden')]
         for a,z in win[i]:
@@ -80,21 +81,23 @@ def header():
         css+=f'@keyframes f{i}{{'+''.join(f'{p:.3f}%{{visibility:{v}}}' for p,v in k)+'}'
         s=''
         glow=''
-        if f['visor']:
-            P=[(ox+px*adv,oy+py*lh) for px,py in f['visor']];xs=[q[0] for q in P];ysv=[q[1] for q in P]
-            cx=(min(xs)+max(xs))/2;cyy=sum(ysv)/len(ysv);hw=(max(xs)-min(xs))/2
-            s+=f'<ellipse cx="{cx:.1f}" cy="{cyy:.1f}" rx="{hw+38:.1f}" ry="30" fill="url(#eg)" class="eye"/>'
-            dd='M'+'L'.join(f'{q[0]:.1f} {q[1]:.1f}' for q in P)+'Z'
-            glow+=f'<path d="{dd}" fill="{V}" stroke="{V}" stroke-opacity=".35" stroke-width="7" stroke-linejoin="round" class="eye"/><path d="{dd}" fill="#e2c4ff"/>'
-        if f.get('core'):
-            kx,ky=ox+f['core'][0]*adv,oy+f['core'][1]*lh
-            s+=f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="30" fill="url(#eg)" class="core"/>'
-            glow+=f'<path d="M{kx:.1f} {ky-10:.1f}l9 10l-9 10l-9 -10z" fill="#e2c4ff" stroke="{V}" stroke-width="3"/>'
-        for L in 'dgvwe':
+        for fill,q in zip(('#2d1036','#561d5b','#8a3385','#1b1230','#130b22'),f['bg']):
+            if q: s+=f'<path d="'+''.join(f'M{q[j+1]} {q[j]}h{q[j+2]}v1.05h-{q[j+2]}z' for j in range(0,len(q),3))+f'" transform="translate({ox} {oy+lh*.22:.1f}) scale({adv:.2f} {lh})" fill="{fill}"/>'
+        if f['lens']:
+            Q=[[(ox+px*adv,oy+py*lh) for px,py in q] for q in f['lens']];al=[c for q in Q for c in q];xs=[c[0] for c in al];ysv=[c[1] for c in al]
+            s+=f'<ellipse cx="{(min(xs)+max(xs))/2:.1f}" cy="{(min(ysv)+max(ysv))/2:.1f}" rx="{(max(xs)-min(xs))/2+34:.1f}" ry="50" fill="url(#eg)" class="eye"/>'
+            dd=''.join('M'+'L'.join(f'{c[0]:.1f} {c[1]:.1f}' for c in q)+'Z' for q in Q)
+            s+=f'<path d="{dd}" fill="#1c0836" fill-opacity=".8" stroke="{V}" stroke-opacity=".4" stroke-width="7" stroke-linejoin="round" class="eye"/>'
+            glow+=f'<path d="{dd}" fill="{V}" fill-opacity=".16" stroke="{VH}" stroke-width="1.8" stroke-linejoin="round"/>'
+        if f['cup']: s+=f'<circle cx="{ox+f["cup"][0]*adv:.1f}" cy="{oy+f["cup"][1]*lh:.1f}" r="34" fill="url(#eg)" class="core"/>'
+        if f['led']:
+            kx,ky=ox+f['led'][0]*adv,oy+f['led'][1]*lh
+            glow+=f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="9" fill="url(#eg)" class="core"/><circle cx="{kx:.1f}" cy="{ky:.1f}" r="2.6" fill="#ffe1f5" class="core"/>'
+        for L in 'dgvwqpse':
             rows=f['l'][L];txt=''.join(f'<tspan x="{ox}" y="{oy+(y+1)*lh:.1f}">{esc(r)}</tspan>' for y,r in enumerate(rows) if r)
-            if txt: s+=f'<text font-size="{fs}" fill="{col[L]}" class="{"b" if L in "wev" else ""}">{txt}</text>'
+            if txt: s+=f'<text font-size="{fs}" fill="{col[L]}" class="{"b" if L in "wevps" else ""}">{txt}</text>'
         s+=glow
-        vis='visible' if i==9 else 'hidden'
+        vis='visible' if i==mid else 'hidden'
         g+=f'<g style="visibility:{vis};animation:f{i} {tot:.2f}s step-end {b()} infinite">{s}</g>'
     # rain
     rnd=random.Random(8);rain=''
